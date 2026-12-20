@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>For You ❤️</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#060308;
+  --ink:#fff5f7;
+  --accent:#ff4d79;
+  --accent-glow:rgba(255,77,121,.45);
+  --muted:rgba(255,228,236,.72);
+  --line:rgba(255,200,215,.2);
+  --glass:rgba(255,255,255,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  width:100%;
+  height:100%;
+  margin:0;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--ink);
+  user-select:none;
+}
+body{
+  font-family:"Georgia","Times New Roman",serif;
+  isolation:isolate;
+}
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255,77,121,.11) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 50%, transparent 38%, rgba(0,0,0,.68) 100%);
+}
+#art{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  touch-action:none;
+  cursor:none;
+}
+.top{
+  position:fixed;
+  z-index:3;
+  top:clamp(16px,3vh,30px);
+  left:clamp(16px,3.5vw,44px);
+  right:clamp(16px,3.5vw,44px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  pointer-events:none;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font:600 11px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  letter-spacing:.3em;
+  color:rgba(255,235,240,.9);
+  text-shadow:0 0 18px var(--accent-glow);
+}
+.pulse-heart{
+  display:inline-block;
+  color:var(--accent);
+  font-size:13px;
+  animation:beat 1.4s infinite ease-in-out;
+  text-shadow:0 0 12px var(--accent);
+}
+@keyframes beat{
+  0%,100%{transform:scale(1)}
+  35%{transform:scale(1.28)}
+  60%{transform:scale(.95)}
+}
+.actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  pointer-events:auto;
+}
+.btn{
+  appearance:none;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  color:rgba(255,242,245,.9);
+  padding:9px 15px;
+  font:600 9.5px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  letter-spacing:.18em;
+  cursor:pointer;
+  box-shadow:0 4px 20px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.1);
+  transition:all .25s ease;
+}
+.btn:hover{
+  border-color:rgba(255,120,155,.7);
+  background:rgba(255,77,121,.2);
+  color:#fff;
+  transform:translateY(-1px);
+  box-shadow:0 6px 22px rgba(255,77,121,.25);
+}
+.btn:active{transform:scale(.96)}
+
+.bottom-wrap{
+  position:fixed;
+  z-index:3;
+  bottom:clamp(16px,3.4vh,32px);
+  left:50%;
+  transform:translateX(-50%);
+  width:min(92vw,560px);
+  text-align:center;
+  pointer-events:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+}
+#loveNote{
+  padding:10px 20px;
+  border-radius:999px;
+  border:1px solid rgba(255,190,210,.16);
+  background:rgba(16,8,14,.58);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  font:italic 14px/1.45 Georgia,"Times New Roman",serif;
+  letter-spacing:.04em;
+  color:#ffeef2;
+  text-shadow:0 0 16px rgba(255,77,121,.35);
+  opacity:0;
+  transform:translateY(10px);
+  transition:opacity .9s ease, transform .9s ease;
+}
+#loveNote.show{
+  opacity:1;
+  transform:translateY(0);
+}
+.dots{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  pointer-events:auto;
+}
+.dot{
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  border:none;
+  padding:0;
+  background:rgba(255,210,225,.28);
+  cursor:pointer;
+  transition:all .35s cubic-bezier(.2,.8,.2,1);
+}
+.dot.active{
+  width:26px;
+  background:var(--accent);
+  box-shadow:0 0 12px var(--accent-glow);
+}
+.hint{
+  font:500 9px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  letter-spacing:.24em;
+  color:rgba(255,225,235,.48);
+}
+
+@media(max-width:640px){
+  .brand{font-size:9.5px;letter-spacing:.2em}
+  .btn{padding:8px 12px;font-size:8.5px}
+  #loveNote{font-size:12.5px;padding:9px 16px}
+  .hint{font-size:8px;letter-spacing:.16em}
+}
+@media(hover:none){#art{cursor:default}}
+</style>
+</head>
+<body>
+<canvas id="art"></canvas>
+
+<div class="top">
+  <div class="brand"><span class="pulse-heart">❤</span> MADE OF I LOVE YOU</div>
+  <div class="actions">
+    <button class="btn" id="nextBtn">NEXT PHOTO</button>
+    <button class="btn" id="replay">REPLAY</button>
+  </div>
+</div>
+
+<div class="bottom-wrap">
+  <div id="loveNote"></div>
+  <div class="dots" id="dots"></div>
+  <div class="hint">MOVE FINGER OR CURSOR TO READ EVERY "I LOVE YOU"</div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+
+// ====================================================
+// YAHAN APNI GF KI 3 PHOTOS AUR UNKE MESSAGES DALO
+// ====================================================
+const PHOTOS = [
+  { src: 'her1.jpg', note: 'Every single line of you is written in "I love you" ❤️' },
+  { src: 'her2.jpg', note: 'My favorite smile in the entire world ✨' },
+  { src: 'her3.jpg', note: 'Forever isn’t long enough with you 💕' }
+];
+const AUTO_SWITCH_MS = 10000; // Har 10 second mein next photo
+// ====================================================
+
+const canvas = document.getElementById('art');
+const ctx = canvas.getContext('2d', { alpha: false });
+const loveNoteEl = document.getElementById('loveNote');
+const dotsEl = document.getElementById('dots');
+
+const phraseUnit = 'I love you ';
+const fallingWord = 'I love you';
+
+let W = innerWidth, H = innerHeight, D = 1;
+const portrait = document.createElement('canvas');
+const pctx = portrait.getContext('2d');
+
+let loadedImages = [];
+let currentIndex = 0;
+let particles = [];
+let bokeh = [];
+let burstHearts = [];
+let started = 0, raf = 0, ready = false, noteShown = false;
+let typeTimer = null, switchTimer = null;
+let mouse = { x: -999, y: -999 };
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+
+function initBokeh() {
+  bokeh = [];
+  for (let i = 0; i < 34; i++) {
+    bokeh.push({
+      x: rand(0, W),
+      y: rand(0, H),
+      r: rand(1.2, 3.2),
+      vy: rand(-0.18, -0.45),
+      vx: rand(-0.12, 0.12),
+      a: rand(0.12, 0.42),
+      phase: rand(0, Math.PI * 2)
+    });
+  }
+}
+
+function renderDots() {
+  dotsEl.innerHTML = '';
+  loadedImages.forEach((_, idx) => {
+    const b = document.createElement('button');
+    b.className = 'dot' + (idx === currentIndex ? ' active' : '');
+    b.setAttribute('aria-label', `Photo ${idx + 1}`);
+    b.addEventListener('click', () => showPhoto(idx));
+    dotsEl.appendChild(b);
+  });
+}
+
+function resize() {
+  D = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth;
+  H = innerHeight;
+  canvas.width = Math.round(W * D);
+  canvas.height = Math.round(H * D);
+  ctx.setTransform(D, 0, 0, D, 0, 0);
+  initBokeh();
+  if (loadedImages[currentIndex]) {
+    build(loadedImages[currentIndex].img, loadedImages[currentIndex].note, false);
+  } else {
+    paintBg();
+  }
+}
+
+function paintBg() {
+  const g = ctx.createRadialGradient(W * 0.5, H * 0.44, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+  g.addColorStop(0, '#160912');
+  g.addColorStop(1, '#050206');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function imageRect(img) {
+  const maxW = W * 0.86, maxH = H * 0.72;
+  const scale = Math.min(maxW / img.width, maxH / img.height);
+  const w = img.width * scale, h = img.height * scale;
+  return { x: (W - w) / 2, y: (H - h) / 2 - 12, w, h };
+}
+
+function build(img, noteText, restartAnim = true) {
+  ready = false;
+  const r = imageRect(img);
+  const iw = Math.max(1, Math.round(r.w));
+  const ih = Math.max(1, Math.round(r.h));
+
+  portrait.width = Math.round(W * D);
+  portrait.height = Math.round(H * D);
+  pctx.setTransform(D, 0, 0, D, 0, 0);
+  pctx.clearRect(0, 0, W, H);
+
+  // Subtle soft photo underlay for crystal-clear face details
+  pctx.save();
+  pctx.globalAlpha = 0.2;
+  pctx.filter = 'contrast(1.12) brightness(1.08) saturate(1.1)';
+  pctx.drawImage(img, r.x, r.y, r.w, r.h);
+  pctx.restore();
+
+  // Dense, sharp "I love you" text filled with real photo colors
+  const texture = document.createElement('canvas');
+  texture.width = Math.round(iw * D);
+  texture.height = Math.round(ih * D);
+  const t = texture.getContext('2d');
+  t.setTransform(D, 0, 0, D, 0, 0);
+
+  const fontSize = clamp(Math.min(iw, ih) / 72, 7.5, 10.5);
+  t.fillStyle = '#ffffff';
+  t.textBaseline = 'top';
+  t.font = `700 ${fontSize}px system-ui, -apple-system, Segoe UI, Arial, sans-serif`;
+
+  const lineH = fontSize * 1.02;
+  const unitW = t.measureText(phraseUnit).width;
+  const fullLine = phraseUnit.repeat(Math.ceil(iw / unitW) + 3);
+
+  let row = 0;
+  for (let y = 0; y < ih + lineH; y += lineH) {
+    const offset = -((row * unitW * 0.37) % unitW);
+    t.fillText(fullLine, offset, y);
+    row++;
+  }
+
+  t.globalCompositeOperation = 'source-in';
+  t.filter = 'contrast(1.18) brightness(1.14) saturate(1.15)';
+  t.drawImage(img, 0, 0, iw, ih);
+
+  pctx.drawImage(texture, 0, 0, texture.width, texture.height, r.x, r.y, r.w, r.h);
+
+  // Falling "I love you" particles
+  particles = [];
+  const shades = ['#ffd6e0', '#fff0f3', '#ff9eb5', '#ffc2d1'];
+  const count = Math.min(300, Math.round((iw * ih) / 1800));
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: r.x + rand(0, iw),
+      y: r.y + rand(0, ih),
+      delay: rand(0, 2200),
+      fall: rand(750, 1400),
+      size: rand(7.5, 10.5),
+      drift: rand(-40, 40),
+      alpha: rand(0.4, 0.85),
+      color: shades[i % shades.length]
+    });
+  }
+
+  ready = true;
+  if (restartAnim) {
+    animate(noteText);
+  }
+}
+
+function typeLoveNote(text) {
+  clearInterval(typeTimer);
+  loveNoteEl.classList.add('show');
+  let idx = 0;
+  loveNoteEl.textContent = '';
+  typeTimer = setInterval(() => {
+    idx++;
+    loveNoteEl.textContent = text.slice(0, idx);
+    if (idx >= text.length) clearInterval(typeTimer);
+  }, 38);
+}
+
+function scheduleNext() {
+  clearTimeout(switchTimer);
+  if (loadedImages.length > 1) {
+    switchTimer = setTimeout(() => {
+      showPhoto((currentIndex + 1) % loadedImages.length);
+    }, AUTO_SWITCH_MS);
+  }
+}
+
+function showPhoto(index) {
+  if (!loadedImages.length) return;
+  currentIndex = index;
+  renderDots();
+  const item = loadedImages[currentIndex];
+  build(item.img, item.note, true);
+  scheduleNext();
+}
+
+function spawnHearts(x, y) {
+  for (let i = 0; i < 8; i++) {
+    burstHearts.push({
+      x,
+      y,
+      vx: rand(-1.8, 1.8),
+      vy: rand(-2.8, -0.9),
+      size: rand(10, 18),
+      alpha: 1,
+      rot: rand(-0.4, 0.4)
+    });
+  }
+}
+
+function drawBokeh(now) {
+  for (const b of bokeh) {
+    b.x += b.vx;
+    b.y += b.vy;
+    if (b.y < -10) { b.y = H + 10; b.x = rand(0, W); }
+    if (b.x < -10) b.x = W + 10;
+    if (b.x > W + 10) b.x = -10;
+    const pulse = 0.65 + 0.35 * Math.sin(now * 0.002 + b.phase);
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 130, 165, ${b.a * pulse})`;
+    ctx.fill();
+  }
+}
+
+function drawBurstHearts() {
+  for (let i = burstHearts.length - 1; i >= 0; i--) {
+    const h = burstHearts[i];
+    h.x += h.vx;
+    h.y += h.vy;
+    h.alpha -= 0.018;
+    if (h.alpha <= 0) {
+      burstHearts.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = h.alpha;
+    ctx.translate(h.x, h.y);
+    ctx.rotate(h.rot);
+    ctx.font = `${h.size}px serif`;
+    ctx.fillStyle = '#ff5c8a';
+    ctx.fillText('❤', -h.size / 2, h.size / 2);
+    ctx.restore();
+  }
+}
+
+function drawLens() {
+  if (mouse.x < 0 || !ready) return;
+  const radius = Math.min(96, Math.max(64, Math.min(W, H) * 0.115));
+  const mag = 2.6;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(mouse.x, mouse.y, radius, 0, Math.PI * 2);
+  ctx.clip();
+
+  ctx.fillStyle = '#080409';
+  ctx.fillRect(mouse.x - radius, mouse.y - radius, radius * 2, radius * 2);
+
+  const sx = (mouse.x - radius / mag) * D;
+  const sy = (mouse.y - radius / mag) * D;
+  const sw = (2 * radius / mag) * D;
+  const sh = (2 * radius / mag) * D;
+  ctx.drawImage(portrait, sx, sy, sw, sh, mouse.x - radius, mouse.y - radius, radius * 2, radius * 2);
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(mouse.x, mouse.y, radius, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,180,200,.9)';
+  ctx.lineWidth = 1.6;
+  ctx.shadowColor = 'rgba(255,77,121,.6)';
+  ctx.shadowBlur = 16;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(mouse.x, mouse.y, radius - 5, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,.2)';
+  ctx.lineWidth = 1;
+  ctx.shadowBlur = 0;
+  ctx.stroke();
+  ctx.restore();
+}
+
+let activeNote = '';
+
+function frame(now) {
+  if (!ready) return;
+  const e = now - started;
+  paintBg();
+  drawBokeh(now);
+
+  const reveal = clamp(e / 4000, 0, 1);
+  const ease = reveal * reveal * (3 - 2 * reveal);
+  const zoom = 1 + 0.06 * (clamp((e - 4000) / 2600, 0, 1) ** 2);
+
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W / 2, -H / 2);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, W, H * ease);
+  ctx.clip();
+  ctx.globalAlpha = clamp(e / 850, 0, 1);
+  ctx.drawImage(portrait, 0, 0, portrait.width, portrait.height, 0, 0, W, H);
+  ctx.restore();
+
+  if (e < 3800) {
+    for (const p of particles) {
+      const q = clamp((e - p.delay) / p.fall, 0, 1);
+      if (q <= 0 || q >= 1) continue;
+      const k = 1 - Math.pow(1 - q, 3);
+      const yy = -35 + (p.y + 35) * k;
+      const xx = p.x + p.drift * (1 - k);
+      ctx.globalAlpha = p.alpha * (1 - q * 0.35);
+      ctx.fillStyle = p.color;
+      ctx.font = `700 ${p.size}px system-ui, sans-serif`;
+      ctx.fillText(fallingWord, xx, yy);
+    }
+  }
+
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  drawBurstHearts();
+  drawLens();
+
+  if (e > 4300 && !noteShown) {
+    noteShown = true;
+    typeLoveNote(activeNote);
+  }
+
+  raf = requestAnimationFrame(frame);
+}
+
+function animate(noteText) {
+  cancelAnimationFrame(raf);
+  clearInterval(typeTimer);
+  activeNote = noteText;
+  started = performance.now();
+  noteShown = false;
+  loveNoteEl.classList.remove('show');
+  raf = requestAnimationFrame(frame);
+}
+
+// Preload all photos listed in PHOTOS
+function loadAllPhotos() {
+  let pending = PHOTOS.length;
+  const results = new Array(PHOTOS.length);
+
+  PHOTOS.forEach((item, idx) => {
+    const img = new Image();
+    img.onload = () => {
+      results[idx] = { img, note: item.note };
+      checkDone();
+    };
+    img.onerror = () => {
+      results[idx] = null;
+      checkDone();
+    };
+    img.src = item.src;
+  });
+
+  function checkDone() {
+    pending--;
+    if (pending > 0) return;
+    loadedImages = results.filter(Boolean);
+    if (loadedImages.length > 0) {
+      showPhoto(0);
+    } else {
+      loveNoteEl.textContent = 'Add her1.jpg, her2.jpg, her3.jpg in the same folder ❤️';
+      loveNoteEl.classList.add('show');
+    }
+  }
+}
+
+canvas.addEventListener('pointermove', e => {
+  const b = canvas.getBoundingClientRect();
+  mouse.x = e.clientX - b.left;
+  mouse.y = e.clientY - b.top;
+});
+canvas.addEventListener('pointerdown', e => {
+  const b = canvas.getBoundingClientRect();
+  mouse.x = e.clientX - b.left;
+  mouse.y = e.clientY - b.top;
+  spawnHearts(mouse.x, mouse.y);
+});
+canvas.addEventListener('pointerleave', () => {
+  mouse.x = -999;
+  mouse.y = -999;
+});
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if (loadedImages.length > 1) {
+    showPhoto((currentIndex + 1) % loadedImages.length);
+  }
+});
+
+document.getElementById('replay').addEventListener('click', () => {
+  if (loadedImages[currentIndex]) {
+    animate(loadedImages[currentIndex].note);
+    scheduleNext();
+  }
+});
+
+addEventListener('resize', resize);
+resize();
+loadAllPhotos();
+})();
+</script>
+</body>
+</html>
